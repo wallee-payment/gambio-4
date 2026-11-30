@@ -147,10 +147,25 @@
 						submitButton.disabled = hasSelectablePaymentMethods() && !isPaymentMethodSelected();
 					}
 
+					function deferUpdateSubmitButtonState() {
+						setTimeout(updateSubmitButtonState, 0);
+					}
+
 					form.addEventListener('change', function (event) {
 						if (event.target && event.target.name === 'payment') {
 							updateSubmitButtonState();
 						}
+					});
+
+					// Gambio's radio_selection widget (and modules like paypal3) check the radio
+					// programmatically via jQuery, which does not dispatch a native 'change' event.
+					form.addEventListener('click', deferUpdateSubmitButtonState);
+
+					window.addEventListener('load', function () {
+						if (window.jQuery) {
+							window.jQuery(form).on('change', 'input[name="payment"]', updateSubmitButtonState);
+						}
+						deferUpdateSubmitButtonState();
 					});
 
 					updateSubmitButtonState();

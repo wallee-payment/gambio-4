@@ -60,8 +60,8 @@ class Wallee_CheckoutPaymentContentControl extends Wallee_CheckoutPaymentContent
 	private function createRemoteTransaction(Settings $settings): Transaction
 	{
 		$lineItems = [];
-		$billingAddress = $this->getBillingAddress();
-		$shippingAddress = $this->getShippingAddress();
+		$billingAddress = $this->getBillingAddress($settings);
+		$shippingAddress = $this->getShippingAddress($settings);
 		$transactionPayload = new TransactionCreate();
 		$transactionPayload->setCurrency($_SESSION['currency']);
 		$transactionPayload->setLineItems($lineItems);
@@ -87,20 +87,33 @@ class Wallee_CheckoutPaymentContentControl extends Wallee_CheckoutPaymentContent
 		return $createdTransaction;
 	}
 
-	private function getBillingAddress(): AddressCreate
+	/**
+	 * With GDPR mode enabled only the country is sent, so that the available payment methods can still be
+	 * determined; the customer's personal data is transmitted once the order is confirmed with a
+	 * Wallee payment method (see Wallee_CheckoutProcessProcess::confirmTransaction()).
+	 */
+	private function getBillingAddress(Settings $settings): AddressCreate
 	{
 		$billingAddress = new AddressCreate();
 		$billingAddress->setCountry($_SESSION['customer_country_iso']);
+		if ($settings->isGdprModeEnabled()) {
+			return $billingAddress;
+		}
+
 		$billingAddress->setFamilyName($_SESSION['customer_last_name']);
 		$billingAddress->setGivenName($_SESSION['customer_first_name']);
 
 		return $billingAddress;
 	}
 
-	private function getShippingAddress(): AddressCreate
+	private function getShippingAddress(Settings $settings): AddressCreate
 	{
 		$shippingAddress = new AddressCreate();
 		$shippingAddress->setCountry($_SESSION['customer_country_iso']);
+		if ($settings->isGdprModeEnabled()) {
+			return $shippingAddress;
+		}
+
 		$shippingAddress->setFamilyName($_SESSION['customer_last_name']);
 		$shippingAddress->setGivenName($_SESSION['customer_first_name']);
 

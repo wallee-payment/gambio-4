@@ -23,7 +23,7 @@
 		</a>
 	</li>
 	<li>
-		<a href="https://github.com/wallee-payment/gambio-4/releases/tag/1.0.32/">
+		<a href="https://github.com/wallee-payment/gambio-4/releases/tag/1.0.33/">
 			Source
 		</a>
 	</li>
@@ -109,7 +109,20 @@ You can see and enable payment methods Modules &#8594; Payment Systems &#8594; M
 </div>
 </li>
 </ol>
+</div>							<div class="section" id="_gdpr_mode">
+	<div class="section-title">
+		<h2>
+			<span class="title-number">3.1</span>GDPR Mode					</h2>
+	</div>
+	<div class="section-body">
+					<div class="paragraph">
+<p>When the customer opens the payment step of the checkout, the plugin creates a wallee transaction in order to determine the payment methods that can be offered. By default this transaction already contains the customer&#8217;s billing and shipping address, e-mail address and phone number, even if the customer later pays with a payment method that is not provided by wallee.</p>
+</div><div class="paragraph">
+<p>With the <strong>GDPR Mode</strong> option set to <code>Enabled</code>, this initial transaction contains no customer data apart from the country, which is needed to determine the available payment methods. The customer&#8217;s addresses are only transmitted to wallee once the customer confirms an order with a wallee payment method. Enabling this mode can impact certain payment methods and slow down the payment process, because the payment methods offered in the checkout are determined without the full address.</p>
+</div><div class="paragraph">
+<p>The option is <code>Disabled</code> by default; updating the plugin does not change the behaviour of an existing installation.</p>
 </div>					</div>
+</div>			</div>
 </div>	<div class="chapter" id="_payment_method_configuration">
 	<div class="chapter-title">
 		<h1>
@@ -432,6 +445,13 @@ The payment methods are only displayed if the plugin&#8217;s total calculation m
 		<span class="item-number">3</span>
 		<span class="item-title">Configuration</span>
 			</a>
+        	<ul  class="nav">
+    		    			<li class="nav-level-2">
+	<a href="#_gdpr_mode">
+		<span class="item-number">3.1</span>
+		<span class="item-title">GDPR Mode</span>
+			</a>
+    </li>    		    	</ul>
     </li>					<li class="nav-level-1">
 	<a href="#_payment_method_configuration">
 		<span class="item-number">4</span>

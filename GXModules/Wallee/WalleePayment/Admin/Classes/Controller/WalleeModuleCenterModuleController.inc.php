@@ -4,7 +4,7 @@ if (file_exists(dirname(__DIR__) . '/../vendor/autoload.php')) {
 	require_once dirname(__DIR__) . '/../vendor/autoload.php';
 }
 
-use GXModules\WalleePayment\Library\Core\{Api\WebHooks\Service\WebhooksService, Service\PaymentService};
+use GXModules\WalleePayment\Library\Core\{Api\WebHooks\Service\WebhooksService, Service\PaymentService, Settings\Options\GdprMode};
 
 /**
  * Class WalleeModuleCenterModuleController
@@ -40,12 +40,23 @@ class WalleeModuleCenterModuleController extends AbstractModuleCenterModuleContr
 				'name' => $this->languageTextManager->get_text('integration.iframe', 'wallee')
 			],
 		];
+		$gdprModes = [
+			[
+				'id' => GdprMode::DISABLED,
+				'name' => $this->languageTextManager->get_text('gdpr_mode.disabled', 'wallee'),
+			],
+			[
+				'id' => GdprMode::ENABLED,
+				'name' => $this->languageTextManager->get_text('gdpr_mode.enabled', 'wallee'),
+			],
+		];
 
 		$data = MainFactory::create('KeyValueCollection',
 			[
 				'pageToken' => $_SESSION['coo_page_token']->generate_token(),
 				'configuration' => $this->configuration->get_all(),
 				'integrations' => $integrations,
+				'gdpr_modes' => $gdprModes,
 				'translate_section' => 'wallee',
 				'action_save_configuration' => xtc_href_link('admin.php', 'do=WalleeModuleCenterModule/SaveConfiguration'),
 			]);

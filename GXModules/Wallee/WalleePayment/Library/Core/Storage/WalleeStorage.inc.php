@@ -1,5 +1,7 @@
 <?php declare(strict_types = 1);
 
+use GXModules\WalleePayment\Library\Core\Settings\Options\GdprMode;
+
 /**
  * Class WalleeStorage
  */
@@ -18,6 +20,7 @@ class WalleeStorage extends ConfigurationStorage
 	const CONFIG_INVOICE_DOWNLOAD = 'invoice_download';
 	const CONFIG_PAYMENT_METHODS = 'payment_methods';
 	const CONFIG_ENFORCE_WEBHOOK_SIGNATURE = 'enforce_webhook_signature';
+	const CONFIG_GDPR_MODE = 'gdpr_mode';
 
 	/**
 	 * namespace inside the configuration storage
@@ -55,6 +58,7 @@ class WalleeStorage extends ConfigurationStorage
 			self::CONFIG_SEND_ORDER_CONFIRMATION => 1,
 			self::CONFIG_INVOICE_DOWNLOAD => 1,
 			self::CONFIG_ENFORCE_WEBHOOK_SIGNATURE => 0,
+			self::CONFIG_GDPR_MODE => GdprMode::DISABLED,
 		];
 	}
 
@@ -115,6 +119,9 @@ class WalleeStorage extends ConfigurationStorage
 			case self::CONFIG_INTEGRATION:
 			case self::CONFIG_PAYMENT_METHODS:
 				$value = strip_tags($p_value);
+				break;
+			case self::CONFIG_GDPR_MODE:
+				$value = \in_array($p_value, GdprMode::getAllowableEnumValues(), true) ? $p_value : GdprMode::DISABLED;
 				break;
 			default:
 				$value = null;

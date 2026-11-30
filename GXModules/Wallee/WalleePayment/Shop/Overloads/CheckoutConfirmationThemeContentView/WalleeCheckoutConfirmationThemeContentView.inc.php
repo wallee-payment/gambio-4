@@ -17,11 +17,14 @@ class WalleeCheckoutConfirmationThemeContentView extends WalleeCheckoutConfirmat
 		$paymentMethodsArray = \json_decode($configurationStorage->get('payment_methods'), true);
 		
 		if ($paymentMethodsArray && \is_array($paymentMethodsArray)) {
-			$currentPaymentMethod = \array_filter($paymentMethodsArray, function ($paymentMethod) {
-				return ($paymentMethod['id'] == $_SESSION['payment']);
-			});
+			$chosenPaymentMethod = $_SESSION['chosen_payment_method'] ?? $_SESSION['payment'];
+			$currentPaymentMethod = \array_values(\array_filter($paymentMethodsArray, function ($paymentMethod) use ($chosenPaymentMethod) {
+				return ($paymentMethod['id'] == $chosenPaymentMethod);
+			}));
 			
-			$this->content_array['PAYMENT_METHOD'] = $currentPaymentMethod[0]['titles'][$_SESSION['language']];
+			if (isset($currentPaymentMethod[0]['titles'][$_SESSION['language']])) {
+				$this->content_array['PAYMENT_METHOD'] = $currentPaymentMethod[0]['titles'][$_SESSION['language']];
+			}
 		}
 		
 		if (isset($_GET['payment_error']) && is_object(${$_GET['payment_error']}) && ($error = ${$_GET['payment_error']}->get_error())) {

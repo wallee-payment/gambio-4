@@ -177,8 +177,8 @@ class WalleeCheckoutPaymentModulesThemeContentView extends WalleeCheckoutPayment
             $lineItems[] = $lineItem;
         }
 
-        $billingAddress = $this->getBillingAddress($order);
-        $shippingAddress = $this->getShippingAddress($order);
+        $billingAddress = $this->getBillingAddress($order, $settings);
+        $shippingAddress = $this->getShippingAddress($order, $settings);
 
         $pendingTransaction->setCurrency($_SESSION['currency']);
         $pendingTransaction->setLineItems($lineItems);
@@ -192,12 +192,21 @@ class WalleeCheckoutPaymentModulesThemeContentView extends WalleeCheckoutPayment
             ->update($settings->getSpaceId(), $pendingTransaction);
     }
 
-    private function getBillingAddress($order): AddressCreate
+    /**
+     * With GDPR mode enabled only the country is sent, so that the available payment methods can still be
+     * determined; the customer's personal data is transmitted once the order is confirmed with a
+     * Wallee payment method (see Wallee_CheckoutProcessProcess::confirmTransaction()).
+     */
+    private function getBillingAddress($order, Settings $settings): AddressCreate
     {
         $billingAddress = new AddressCreate();
+        $billingAddress->setCountry($order['billing']['country']['iso_code_2']);
+        if ($settings->isGdprModeEnabled()) {
+            return $billingAddress;
+        }
+
         $billingAddress->setStreet($order['billing']['street_address']);
         $billingAddress->setCity($order['billing']['city']);
-        $billingAddress->setCountry($order['billing']['country']['iso_code_2']);
         $billingAddress->setEmailAddress($order['customer']['email_address']);
         $billingAddress->setFamilyName($order['billing']['lastname']);
         $billingAddress->setGivenName($order['billing']['firstname']);
@@ -210,12 +219,16 @@ class WalleeCheckoutPaymentModulesThemeContentView extends WalleeCheckoutPayment
         return $billingAddress;
     }
 
-    private function getShippingAddress($order): AddressCreate
+    private function getShippingAddress($order, Settings $settings): AddressCreate
     {
         $shippingAddress = new AddressCreate();
+        $shippingAddress->setCountry($order['delivery']['country']['iso_code_2']);
+        if ($settings->isGdprModeEnabled()) {
+            return $shippingAddress;
+        }
+
         $shippingAddress->setStreet($order['delivery']['street_address']);
         $shippingAddress->setCity($order['delivery']['city']);
-        $shippingAddress->setCountry($order['delivery']['country']['iso_code_2']);
         $shippingAddress->setEmailAddress($order['customer']['email_address']);
         $shippingAddress->setFamilyName($order['delivery']['lastname']);
         $shippingAddress->setGivenName($order['delivery']['firstname']);

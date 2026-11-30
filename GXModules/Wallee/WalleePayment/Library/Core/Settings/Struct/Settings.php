@@ -2,6 +2,7 @@
 
 namespace GXModules\WalleePayment\Library\Core\Settings\Struct;
 
+use GXModules\WalleePayment\Library\Core\Settings\Options\GdprMode;
 use Wallee\Sdk\ApiClient;
 
 /**
@@ -41,6 +42,13 @@ class Settings {
 	 * @var bool
 	 */
 	protected $confirmationEmailSendEnabled;
+
+	/**
+	 * GDPR mode (see GdprMode::ENABLED / GdprMode::DISABLED)
+	 *
+	 * @var string
+	 */
+	protected $gdprMode;
 
 	/**
 	 * Preferred integration
@@ -106,6 +114,7 @@ class Settings {
 		$this->setSpaceViewId((int) $configuration->get('space_view_id'));
 		$this->setApplicationKey($configuration->get('application_key'));
 		$this->setIntegration($configuration->get('integration'));
+		$this->setGdprMode((string) $configuration->get('gdpr_mode'));
 		$this->setLineItemConsistencyEnabled((bool) $configuration->get('line_item_consistency'));
 		$this->setConfirmationEmailSendEnabled((bool) $configuration->get('send_order_confirmation_email'));
 		$this->setStorefrontInvoiceDownloadEnabled((bool) $configuration->get('invoice_download'));
@@ -159,6 +168,25 @@ class Settings {
 	protected function setIntegration(string $integration): void
 	{
 		$this->integration = $integration;
+	}
+
+	/**
+	 * Whether customer data must be withheld from the pending transaction until the
+	 * customer confirms an order with a Wallee payment method.
+	 *
+	 * @return bool
+	 */
+	public function isGdprModeEnabled(): bool
+	{
+		return $this->gdprMode === GdprMode::ENABLED;
+	}
+
+	/**
+	 * @param string $gdprMode
+	 */
+	protected function setGdprMode(string $gdprMode): void
+	{
+		$this->gdprMode = $gdprMode;
 	}
 
 	/**
@@ -308,7 +336,7 @@ class Settings {
 			self::SHOP_SYSTEM             => 'gambio',
 			self::SHOP_SYSTEM_VERSION     => $shop_version,
 			self::SHOP_SYSTEM_AND_VERSION => 'gambio-' . $major_version . '.' . $minor_version,
-			self::PLUGIN_SYSTEM_VERSION   => '1.0.32',
+			self::PLUGIN_SYSTEM_VERSION   => '1.0.33',
 		];
 	}
 }
